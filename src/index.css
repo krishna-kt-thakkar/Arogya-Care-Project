@@ -1,0 +1,229 @@
+@import './ui/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Manrope', system-ui, -apple-system, sans-serif; }
+  ::selection { background: var(--brand); color: var(--on-brand); }
+}
+
+@layer components {
+  .icon-3d-box { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .icon-3d-front { position: relative; z-index: 2; }
+  .icon-3d-back { display: none; }
+  .glass-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; box-shadow: var(--shadow); position: relative; }
+  .glow-active { box-shadow: var(--shadow); }
+  .btn-brand { background: var(--brand); color: var(--on-brand); font-weight: 700; border-radius: 10px; }
+  .btn-brand:active { transform: translateY(1px); }
+
+  .logo3d { width: 32px; height: 32px; flex: none; animation: logo3d 6s ease-in-out infinite; }
+  @keyframes logo3d { 0%, 70%, 100% { transform: perspective(200px) rotateY(0); } 85% { transform: perspective(200px) rotateY(180deg); } }
+  .tile { display: inline-grid; place-items: center; padding: 12px; border-radius: 12px; background: var(--surface-2); color: var(--brand); box-shadow: 0 3px 0 var(--line); }
+  .lang-picker { min-height: 44px; max-width: 7.5rem; padding: 6px 8px; border-radius: 10px; font-size: .875rem; }
+  .theme-toggle { position: fixed; inset-inline-end: 24px; bottom: 96px; z-index: 50; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
+
+  .app-header { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--line); color: var(--ink); }
+  .app-header .bar { max-width: 80rem; margin-inline: auto; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .app-header .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; min-height: 44px; }
+  @media (max-width: 430px) { .app-header .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  .app-header .tools { display: flex; align-items: center; gap: 6px; }
+  .app-header .sos { min-width: 40px; min-height: 44px; display: grid; place-items: center; color: var(--danger); font-weight: 800; }
+  .app-header .icon { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; }
+  .app-header .menu { max-width: 80rem; margin-inline: auto; padding: 8px 12px 16px; max-height: calc(100dvh - 64px); overflow-y: auto; }
+  .app-header .menu p { font-size: .875rem; color: var(--mute); margin-bottom: 8px; overflow-wrap: anywhere; }
+  .app-header .menu ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .app-header .menu a, .app-header .out { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; font-size: .9rem; }
+  .app-header .menu a[aria-current='page'] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  .app-header .out { margin-top: 10px; }
+  .app-footer { margin-top: auto; padding: 24px 16px 96px; text-align: center; font-size: .8rem; color: var(--mute); border-top: 1px solid var(--line); }
+  .app-footer a { font-weight: 700; text-decoration: underline; }
+
+  .spin-full { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--bg); }
+  .spin-inline { display: grid; justify-items: center; gap: 14px; padding: 48px 0; }
+  .spin { border-radius: 999px; border: 4px solid var(--line); border-top-color: var(--brand); animation: spin 1s linear infinite; }
+}
+
+@layer utilities {
+  /* CSS Variable utilities */
+  .bg-brand-gradient {
+    background: var(--brand-gradient);
+  }
+  .bg-brand-bg {
+    background-color: var(--brand-bg);
+  }
+  .bg-card-surface {
+    background-color: var(--card-bg);
+  }
+  .border-card-custom {
+    border-color: var(--card-border);
+  }
+  .text-brand-color {
+    color: var(--brand);
+  }
+  .text-primary-custom {
+    color: var(--text-primary);
+  }
+  .text-secondary-custom {
+    color: var(--text-secondary);
+  }
+  .divide-card-custom > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--card-border);
+  }
+  .ring-card-custom {
+    --tw-ring-color: var(--card-border);
+  }
+  .placeholder-secondary-custom::placeholder {
+    color: var(--text-secondary);
+  }
+  .text-brand-from {
+    color: var(--brand-from);
+  }
+  .border-brand-from {
+    border-color: var(--brand-from);
+  }
+  .focus\:ring-brand-from:focus {
+    --tw-ring-color: var(--brand-from);
+  }
+  .focus\:border-brand-from:focus {
+    border-color: var(--brand-from);
+  }
+
+  /* Core animations */
+  .animate-slide-up {
+    animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ==========================================================================
+   THEMATIC COMPONENT OVERRIDES FOR 3D FEATURE ALIGNMENT
+   ========================================================================== */
+
+/* Universal Page Backgrounds & Glows */
+div.min-h-screen[class*="bg-gradient-to-"] {
+  background: var(--brand-bg) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+/* Thematic Glass Cards */
+div[class*="bg-white"][class*="rounded-3xl"],
+div[class*="bg-white"][class*="rounded-2xl"],
+div[class*="bg-white"][class*="rounded-xl"] {
+  background-color: var(--card-bg) !important;
+  border: 1.5px solid var(--card-border) !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.25) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Inner Panels and Secondary Boxes */
+div[class*="bg-gray-50"],
+div[class*="bg-slate-50"],
+div[class*="bg-gray-100"] {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.theme-light div[class*="bg-gray-50"],
+.theme-light div[class*="bg-slate-50"],
+.theme-light div[class*="bg-gray-100"] {
+  background-color: rgba(15, 23, 42, 0.03) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Hardcoded Header Back Buttons */
+button[class*="bg-white"][class*="shadow"] {
+  background-color: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.15) !important;
+}
+
+button[class*="bg-white"][class*="shadow"] svg {
+  color: var(--text-primary) !important;
+}
+
+/* Dynamic Primary & Secondary Typography */
+.text-gray-800, .text-gray-900, .text-slate-800, .text-slate-900, .text-slate-950,
+.text-gray-700, .text-slate-700, .text-blue-100, .text-blue-200, .text-slate-100, .text-slate-200, .text-slate-300,
+[class*="text-blue-100/90"], [class*="text-blue-200/90"], [class*="text-slate-100/90"], [class*="text-slate-200/90"],
+[class*="text-blue-100/80"], [class*="text-blue-200/80"], [class*="text-slate-100/80"], [class*="text-slate-200/80"] {
+  color: var(--text-primary) !important;
+}
+
+.text-gray-600, .text-gray-500, .text-slate-600, .text-slate-500,
+[class*="text-blue-100/"], [class*="text-blue-200/"],
+[class*="text-slate-400/"], [class*="text-slate-500/"] {
+  color: var(--text-secondary) !important;
+}
+
+/* Clean Dynamic Inputs & Dropdowns */
+input, select, textarea {
+  background-color: var(--card-bg) !important;
+  border: 1.5px solid var(--card-border) !important;
+  color: var(--text-primary) !important;
+  transition: all 0.3s ease !important;
+  outline: none !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand-from) !important;
+  box-shadow: 0 0 0 3px var(--glow-color) !important;
+  background-color: var(--card-bg) !important;
+}
+
+/* Colored Icon Wrapper Bubbles */
+div[class*="bg-"][class*="-50"],
+div[class*="bg-"][class*="-100"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.theme-light div[class*="bg-"][class*="-50"],
+.theme-light div[class*="bg-"][class*="-100"] {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Keep SVG accent colors inside bubble icons if they have custom text-classes */
+div[class*="bg-"][class*="-50"] svg,
+div[class*="bg-"][class*="-100"] svg {
+  filter: drop-shadow(0 2px 8px var(--glow-color)) !important;
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-card, .bg-card-surface { transition: transform .25s, box-shadow .25s; }
+  @media (hover: hover) { .glass-card:hover, .bg-card-surface:hover { transform: perspective(900px) rotateX(3deg) translateY(-4px); box-shadow: 0 16px 28px #0003; } }
+  .fixed.inset-0 > div { animation: pop3d .4s ease-out backwards; }
+  @keyframes pop3d { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(36px) scale(.92); } }
+}
+:is(button, a)[class*="bg-gradient-"] { background-image: none !important; background-color: var(--brand) !important; color: var(--on-brand) !important; }
+.bg-clip-text { background: none !important; -webkit-text-fill-color: currentColor !important; }
+html, body, #root { overflow-x: clip; }
+:is(button, a)[class*="from-red-"], :is(button, a)[class*="from-rose-"] { background-color: var(--danger) !important; color: var(--on-danger) !important; }
+@media (max-width: 640px) { .flex.items-center.justify-between { flex-wrap: wrap; row-gap: 12px; } }
+header .flex.items-center.justify-between { flex-wrap: nowrap !important; }
+
+/* No glow blobs or glass blur, including on pages not yet rewritten. */
+[class*="backdrop-blur"] { backdrop-filter: none !important; }
+.absolute[class*="blur-3xl"], .absolute[class*="blur-2xl"], .absolute[class*="blur-["], .fixed[class*="blur-["] { display: none !important; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .lift:hover { translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

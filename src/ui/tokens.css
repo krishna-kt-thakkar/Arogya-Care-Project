@@ -1,0 +1,19 @@
+/* Design tokens. Light and dark only. Red is reserved for emergency and blood. */
+:root, .theme-light {
+  color-scheme: light;
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#eeebe3; --ink:#10211f; --mute:#4b5c59; --line:#d8d4c8;
+  --brand:#0f6b62; --brand-strong:#0a4d46; --on-brand:#ffffff; --danger:#b42c22; --on-danger:#ffffff;
+  --shadow:0 1px 0 var(--line), 0 14px 28px -18px rgb(16 33 31 / .35);
+}
+.dark, .theme-dark {
+  color-scheme: dark;
+  --bg:#0d1514; --surface:#152120; --surface-2:#1c2b29; --ink:#eef3f1; --mute:#a3b5b1; --line:#2b423f;
+  --brand:#4cc2b1; --brand-strong:#7ad6c8; --on-brand:#06211d; --danger:#ff7a6e; --on-danger:#2a0704;
+  --shadow:0 1px 0 var(--line), 0 14px 28px -18px rgb(0 0 0 / .8);
+}
+/* Names used by older pages, mapped onto the tokens above. */
+:root, .theme-light, .theme-dark {
+  --brand-gradient:var(--brand); --brand-from:var(--brand); --brand-to:var(--brand);
+  --brand-bg:var(--bg); --card-bg:var(--surface); --card-border:var(--line);
+  --text-primary:var(--ink); --text-secondary:var(--mute); --glow-color:transparent;
+}

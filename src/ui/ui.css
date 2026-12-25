@@ -1,0 +1,23 @@
+.ui-page{max-width:64rem;margin-inline:auto;padding:24px 16px 96px;perspective:1200px}
+@media(min-width:640px){.ui-page{padding-inline:24px}}
+.ui-title{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:700;letter-spacing:-.015em;margin-bottom:24px;overflow-wrap:anywhere}
+.ui-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 0 var(--surface-2),var(--shadow);min-width:0;transition:transform .25s ease,box-shadow .25s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ui-card:hover{transform:perspective(900px) rotateX(2deg) translateY(-3px);box-shadow:0 8px 0 var(--surface-2),0 20px 32px -18px rgb(16 33 31 / .35)}}
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;font-weight:600;border:1px solid transparent;cursor:pointer;text-align:center;transition:transform .12s ease,box-shadow .12s ease}
+.ui-btn:disabled{opacity:.5;cursor:not-allowed}
+.ui-btn-primary{background:var(--brand);color:var(--on-brand);box-shadow:0 3px 0 var(--brand-strong)}
+.ui-btn-danger{background:var(--danger);color:var(--on-danger);box-shadow:0 3px 0 #7a1c15}
+.ui-btn-quiet{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:0 2px 0 var(--line)}
+.ui-btn:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.ui-field{display:block;font-size:.875rem;font-weight:600;margin-bottom:14px}
+.ui-input{display:block;width:100%;min-height:46px;margin-top:6px;padding:10px 12px;border-radius:10px;font-weight:400;font-size:1rem}
+.ui-overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgb(6 18 17 / .6)}
+.ui-dialog{width:100%;max-width:28rem;max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.ui-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.ui-close{min-width:44px;min-height:44px;border-radius:10px;display:grid;place-items:center}
+.ui-scene{position:relative;height:11.5rem;width:100%;perspective:900px}
+.ui-scene>*{position:absolute;inset:0;width:100%;height:100%}
+.still-3d{transform-style:preserve-3d;animation:float3d 5s ease-in-out infinite}
+@keyframes float3d{0%,100%{transform:perspective(700px) rotateY(-6deg) translateY(0)}50%{transform:perspective(700px) rotateY(6deg) translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.still-3d{animation:none}}
+.ui-btn:focus-visible,.ui-close:focus-visible,a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}

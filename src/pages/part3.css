@@ -1,0 +1,33 @@
+/* Part 3 motion. One movement per feature; all of it stops with reduced motion. */
+.p3-back{display:inline-block;margin-bottom:1rem;text-decoration:underline}
+.p3-call{display:inline-flex;align-items:center;justify-content:center;border-radius:.75rem;padding:.75rem 1.25rem;font-weight:700;background:#b91c1c;color:#fff}
+.p3-select{display:block;width:100%;margin-top:.25rem;margin-bottom:.75rem;border:1px solid rgba(148,163,184,.5);border-radius:.5rem;background:transparent;padding:.75rem}
+.p3-select option{color:#000}
+/* SOS: ring fills while held */
+.p3-sos{position:relative;width:11rem;height:11rem;border-radius:50%;border:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:conic-gradient(#fecaca var(--p3-fill,0deg),#7f1d1d 0);box-shadow:0 14px 0 #450a0a,0 24px 30px rgba(69,10,10,.35);transition:transform .15s,box-shadow .15s}
+.p3-sos span{position:absolute;inset:.7rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#dc2626,#991b1b);color:#fff;font-size:2rem;font-weight:800}
+.p3-sos.on{transform:translateY(9px);box-shadow:0 5px 0 #450a0a,0 8px 12px rgba(69,10,10,.35)}
+/* Hospitals: 3D map and pins that drop */
+.p3-map{height:min(60vh,26rem);border-radius:1rem;overflow:hidden;border:1px solid rgba(148,163,184,.4)}
+.p3-pin{width:1.4rem;height:1.4rem;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0f766e;border:2px solid #fff;box-shadow:-4px 4px 6px rgba(0,0,0,.35);cursor:pointer;padding:0;animation:p3-drop .5s ease-out}
+.p3-pin.me{background:#b91c1c;border-radius:50%}
+@keyframes p3-drop{from{margin-top:-2rem;opacity:0}to{margin-top:0;opacity:1}}
+/* Reports: scan line while reading */
+.p3-scan{position:relative;overflow:hidden;height:5rem;border-radius:.75rem;border:1px solid rgba(15,118,110,.5);background:repeating-linear-gradient(transparent 0 11px,rgba(15,118,110,.18) 11px 13px)}
+.p3-scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:#0d9488;animation:p3-scan 1.4s ease-in-out infinite alternate}
+@keyframes p3-scan{from{top:0}to{top:calc(100% - 3px)}}
+/* Blood: level rises in the group badge */
+.p3-drop{display:inline-grid;place-items:center;width:3.25rem;height:3.25rem;flex:none;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:linear-gradient(#991b1b,#991b1b) bottom/100% 100% no-repeat,#450a0a;color:#fff;font-weight:700;box-shadow:0 6px 12px rgba(127,29,29,.35);animation:p3-rise 1s ease-out}
+.p3-drop b{transform:rotate(45deg)}
+@keyframes p3-rise{from{background-size:100% 0}to{background-size:100% 100%}}
+/* Assistant: messages slide from their side. Mood: slow breathing circle. */
+.p3-msg{max-width:85%;border-radius:1rem;padding:.6rem .85rem;white-space:pre-wrap;overflow-wrap:anywhere;animation:p3-in .25s ease-out}
+.p3-msg.me{margin-left:auto;background:#0f766e;color:#fff;--p3-x:16px}
+.p3-msg.bot{border:1px solid rgba(148,163,184,.4);--p3-x:-16px}
+.p3-msg.alert{border:2px solid #b91c1c}
+@keyframes p3-in{from{transform:translateX(var(--p3-x));opacity:0}}
+.p3-breathe{width:5rem;height:5rem;margin:0 auto 1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2dd4bf,#115e59);box-shadow:0 10px 24px rgba(17,94,89,.35);animation:p3-breathe 10s ease-in-out infinite}
+@keyframes p3-breathe{0%,100%{transform:scale(.75)}40%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.p3-pin,.p3-scan::after,.p3-drop,.p3-msg,.p3-breathe{animation:none}.p3-sos{transition:none}}
+/* index.css puts a gradient into background-color, so .bg-brand-bg is see-through. Dialogs must be solid. */
+[role="dialog"].bg-brand-bg,.p3-solid{background:var(--brand-bg)}
