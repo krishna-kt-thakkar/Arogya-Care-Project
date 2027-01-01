@@ -214,7 +214,8 @@ export default function LandingPage() {
             </div>
             <div className="orb">
               <Scene kind="heart" />
-            </div>
+            <p style={{ position: 'absolute', insetInline: 12, bottom: 4, margin: 0, color: '#F7F4F1', textAlign: 'center', fontSize: 12, opacity: 0.75 }}>Illustrative heartbeat, not a medical reading. Model: HuBMAP Human Reference Atlas, CC BY 4.0, adapted.</p>
+              </div>
           </motion.div>
         </header>
 

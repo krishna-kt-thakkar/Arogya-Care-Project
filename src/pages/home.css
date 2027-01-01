@@ -561,3 +561,8 @@
   .hm nav select { max-width: 96px; }
   .hm nav .btn { white-space: nowrap; padding-inline: 12px; }
 }
+
+/* Large hero heart that still fits a short desktop viewport (from the original lungs patch). */
+@media (min-width: 1025px) {
+  .hm .orb, .hm .orb .ui-scene { height: clamp(460px, calc(100vh - 270px), 720px); min-height: 0; }
+}

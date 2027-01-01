@@ -41,7 +41,8 @@ export default function ViewerPage() {
       <Link to="/">Back</Link>
       <h1 style={{ fontSize: 32, margin: '16px 0 8px' }}>{item[0]}</h1>
       <p>{item[1]}</p>
-      <div tabIndex={0} role="group" onKeyDown={onKey} style={{ height: '60vh', touchAction: 'none' }} aria-label={`3D model: ${item[0]}. Drag to rotate, scroll or pinch to zoom. Arrow keys rotate, plus and minus zoom.`}>
+      <style>{'@media (prefers-reduced-motion: no-preference) { .viewer-stage { animation: viewer-in .6s cubic-bezier(.2,.7,.2,1) both; } } @keyframes viewer-in { from { opacity: 0; transform: scale(.88); filter: blur(8px); } }'}</style>
+      <div className="viewer-stage" tabIndex={0} role="group" onKeyDown={onKey} style={{ height: '60vh', touchAction: 'none' }} aria-label={`3D model: ${item[0]}. Drag to rotate, scroll or pinch to zoom. Arrow keys rotate, plus and minus zoom.`}>
         <Scene3D kind={kind} viewer={{ speed: paused ? 0 : speed, controls }} />
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
