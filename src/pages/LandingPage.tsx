@@ -353,12 +353,12 @@ export default function LandingPage() {
           <p className="sub">Clear controls over your records and accessible language support.</p>
           <div className="trust-grid">
             <div className="trust-card">
-              <ShieldCheck size={28} color="#2CE0C3" style={{ marginBottom: 12 }} />
+              <ShieldCheck size={28} color="#E8858F" style={{ marginBottom: 12 }} />
               <h3>You own your records</h3>
               <p>Download or delete your health records anytime from the privacy panel.</p>
             </div>
             <div className="trust-card">
-              <Globe2 size={28} color="#2CE0C3" style={{ marginBottom: 12 }} />
+              <Globe2 size={28} color="#E8858F" style={{ marginBottom: 12 }} />
               <h3>14 languages supported</h3>
               <p>Switch languages seamlessly across login, emergency tools, and core care pages.</p>
             </div>

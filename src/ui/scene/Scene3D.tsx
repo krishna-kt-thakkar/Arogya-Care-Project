@@ -3,14 +3,15 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { SceneKind } from '..';
+import { AnatomicalHeart, AnatomicalLungs } from './Anatomy';
 
-const TEAL = '#0E7C6B';
-const TEAL_BRIGHT = '#2CE0C3';
-const TEAL_DARK = '#084740';
-const PALE = '#E6EEEC';
+const TEAL = '#7D1F2D';
+const TEAL_BRIGHT = '#E8858F';
+const TEAL_DARK = '#5C1420';
+const PALE = '#EEE6E7';
 const RED = '#C93B2B';
 const RED_SOFT = '#FF6B5C';
-const INK = '#0D1F1C';
+const INK = '#1E0E11';
 
 const Mat = ({
   color = TEAL,
@@ -108,7 +109,7 @@ function ShadowDisc({ y = -1.55, scale = 1.3 }: { y?: number; scale?: number }) 
   return (
     <mesh position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[scale, scale * 0.55, 1]}>
       <circleGeometry args={[1, 32]} />
-      <meshBasicMaterial color="#0b2420" transparent opacity={0.14} />
+      <meshBasicMaterial color="#200F12" transparent opacity={0.14} />
     </mesh>
   );
 }
@@ -520,11 +521,11 @@ function Cycle() {
 }
 
 const models: Record<SceneKind, () => JSX.Element> = {
-  heart: Heart,
+  heart: AnatomicalHeart,
   drop: Drop,
   capsule: Capsule,
   moon: Moon,
-  lungs: Lungs,
+  lungs: AnatomicalLungs,
   brain: Brain,
   hospital: Hospital,
   blood: Blood,
@@ -560,9 +561,9 @@ export default function Scene3D({ kind }: { kind: SceneKind }) {
       camera={{ position: [0, 0.15, 5.5], fov: 38 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
     >
-      <hemisphereLight args={['#ffffff', '#1e3e39', 1.4]} />
+      <hemisphereLight args={['#ffffff', '#3E1E24', 1.4]} />
       <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, 2.5, -3]} intensity={2.2} color="#3fe0d0" />
+      <pointLight position={[-4, 2.5, -3]} intensity={2.2} color="#CD5268" />
       <pointLight position={[3, -3, 3]} intensity={0.9} color="#fff2dc" />
       <InteractiveRig>
         <Model key={kind} />

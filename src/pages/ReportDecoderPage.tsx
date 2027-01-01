@@ -11,7 +11,7 @@ const blank: Test = { name: '', value: '', unit: '', low: '', high: '' };
 const COLS: [keyof Test, string][] = [['name', 'Test'], ['value', 'Value'], ['unit', 'Unit'], ['low', 'Range from'], ['high', 'Range to']];
 
 function Explained({ tests }: { tests: Test[] }) {
-  return <ul className="space-y-2">{tests.map((t, i) => <li key={i} className="border-l-4 pl-3" style={{ borderColor: position(t) === 'within' || position(t) === 'unknown' ? '#0f766e' : '#b45309' }}><b>{t.name}</b><p className="text-sm">{explain(t)}</p></li>)}</ul>;
+  return <ul className="space-y-2">{tests.map((t, i) => <li key={i} className="border-l-4 pl-3" style={{ borderColor: position(t) === 'within' || position(t) === 'unknown' ? '#671E2B' : '#b45309' }}><b>{t.name}</b><p className="text-sm">{explain(t)}</p></li>)}</ul>;
 }
 
 export default function ReportDecoderPage() {

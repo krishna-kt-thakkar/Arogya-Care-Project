@@ -73,7 +73,7 @@ const art: Record<SceneKind, JSX.Element> = {
   ),
   watch: (
     <g filter="url(#s3-shadow)">
-      <rect x="46" y="10" width="28" height="96" rx="8" fill="#183631" />
+      <rect x="46" y="10" width="28" height="96" rx="8" fill="#35191E" />
       <rect x="34" y="32" width="52" height="52" rx="18" fill="url(#s3-teal)" />
       <circle cx="60" cy="58" r="19" fill="url(#s3-pale)" />
       <path d="M60 46v13l9 7" fill="none" stroke="var(--danger)" strokeWidth="3.5" strokeLinecap="round" />
@@ -87,9 +87,9 @@ export default function Still({ kind }: { kind: SceneKind }) {
     <svg viewBox="0 0 120 120" className="still-3d" focusable="false">
       <defs>
         <radialGradient id="s3-teal" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#2CE0C3" />
-          <stop offset="45%" stopColor="#0E7C6B" />
-          <stop offset="100%" stopColor="#063E38" />
+          <stop offset="0%" stopColor="#E8858F" />
+          <stop offset="45%" stopColor="#7D1F2D" />
+          <stop offset="100%" stopColor="#2E161A" />
         </radialGradient>
         <radialGradient id="s3-red" cx="32%" cy="28%" r="72%">
           <stop offset="0%" stopColor="#f87171" />
@@ -98,13 +98,13 @@ export default function Still({ kind }: { kind: SceneKind }) {
         </radialGradient>
         <linearGradient id="s3-pale" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#d1ddd8" />
+          <stop offset="100%" stopColor="#DDD1D3" />
         </linearGradient>
         <filter id="s3-shadow" x="-20%" y="-20%" width="140%" height="145%">
-          <feDropShadow dx="0" dy="8" stdDeviation="5" floodColor="#071312" floodOpacity="0.28" />
+          <feDropShadow dx="0" dy="8" stdDeviation="5" floodColor="#12080A" floodOpacity="0.28" />
         </filter>
       </defs>
-      <ellipse cx="60" cy="108" rx="34" ry="5" fill="#071312" fillOpacity="0.14" />
+      <ellipse cx="60" cy="108" rx="34" ry="5" fill="#12080A" fillOpacity="0.14" />
       {art[kind]}
     </svg>
   );

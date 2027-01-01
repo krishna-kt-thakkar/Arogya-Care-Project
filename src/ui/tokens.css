@@ -1,14 +1,14 @@
 /* Design tokens: Mineral Alabaster (Light) & Obsidian Jade (Dark). Red is reserved strictly for emergency and blood. */
 :root, .theme-light {
   color-scheme: light;
-  --bg: #F4F7F5;
+  --bg: #F7F4F1;
   --surface: #FFFFFF;
-  --surface-2: #E6EEEC;
-  --ink: #0D1F1C;
-  --mute: #4A615C;
-  --line: #CFDDD8;
-  --brand: #0E7C6B;
-  --brand-strong: #085A4D;
+  --surface-2: #EFE8E4;
+  --ink: #241E20;
+  --mute: #71666A;
+  --line: #DDD2CD;
+  --brand: #7D1F2D;
+  --brand-strong: #5C1420;
   --on-brand: #FFFFFF;
   --danger: #C93B2B;
   --on-danger: #FFFFFF;
@@ -16,15 +16,15 @@
 }
 .dark, .theme-dark {
   color-scheme: dark;
-  --bg: #071312;
-  --surface: #0E201D;
-  --surface-2: #162E2A;
-  --ink: #ECF3F1;
-  --mute: #92ADA7;
-  --line: #213D38;
-  --brand: #2CE0C3;
-  --brand-strong: #74F0DB;
-  --on-brand: #06232B;
+  --bg: #171316;
+  --surface: #241C20;
+  --surface-2: #30252A;
+  --ink: #F7F4F1;
+  --mute: #B5A8AC;
+  --line: #47363D;
+  --brand: #E8858F;
+  --brand-strong: #F2AAB1;
+  --on-brand: #171316;
   --danger: #FF6B5C;
   --on-danger: #2A0704;
   --shadow: 0 1px 0 var(--line), 0 18px 36px -20px rgb(0 0 0 / .85);
