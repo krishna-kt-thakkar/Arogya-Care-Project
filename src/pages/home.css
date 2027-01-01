@@ -556,7 +556,7 @@
 }
 
 /* Very narrow phones: keep the navigation on one line without overlap. */
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .hm nav .brand { font-size: 0; gap: 0; }
   .hm nav select { max-width: 96px; }
   .hm nav .btn { white-space: nowrap; padding-inline: 12px; }
@@ -565,4 +565,9 @@
 /* Large hero heart that still fits a short desktop viewport (from the original lungs patch). */
 @media (min-width: 1025px) {
   .hm .orb, .hm .orb .ui-scene { height: clamp(460px, calc(100vh - 270px), 720px); min-height: 0; }
+}
+
+/* Tablet and phone: give the hero heart a tall stage so that it stays prominent. */
+@media (max-width: 1024px) {
+  .hm .orb, .hm .orb .ui-scene { width: min(640px, calc(100vw - 32px)); height: clamp(340px, 100vw, 600px); min-height: 0; margin-inline: auto; }
 }
