@@ -269,6 +269,7 @@ export default function LandingPage() {
             {visibleWorlds.map((w, i) => (
               <motion.article key={w.kind} {...pop(i)}>
                 <Scene kind={w.kind} />
+                {w.kind !== 'heart' && <Link to={`/viewer/${w.kind}`}>Preview {w.label}</Link>}
                 <h3>{w.title}</h3>
                 <p>{w.body}</p>
               </motion.article>

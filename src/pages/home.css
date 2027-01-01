@@ -36,10 +36,10 @@
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
   color: var(--ink);
-  border: 1px solid rgba(13, 31, 28, 0.08);
+  border: 1px solid rgba(30, 14, 17, 0.08);
   border-radius: 99px;
   padding: 8px 10px 8px 18px;
-  box-shadow: 0 14px 34px rgba(7, 19, 18, 0.28);
+  box-shadow: 0 14px 34px rgba(18, 8, 10, 0.28);
   font-weight: 700;
 }
 .hm nav .brand {
@@ -152,14 +152,14 @@
   text-align: left;
   font-size: 12px;
   font-weight: 700;
-  border: 1px solid rgba(13, 31, 28, 0.08);
+  border: 1px solid rgba(30, 14, 17, 0.08);
 }
 .mini.g { background: var(--jade-dark); color: #FFFFFF; }
 .mini i {
   display: block;
   height: 32px;
   border-radius: 10px;
-  background: rgba(13, 31, 28, 0.08);
+  background: rgba(30, 14, 17, 0.08);
   margin-top: 10px;
 }
 .mini.g i { background: rgba(255, 255, 255, 0.16); }
@@ -168,7 +168,7 @@
 .shade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgba(7, 19, 18, 0.92) 24%, rgba(7, 19, 18, 0.68) 68%, rgba(7, 19, 18, 0.95));
+  background: radial-gradient(ellipse at center, rgba(18, 8, 10, 0.92) 24%, rgba(18, 8, 10, 0.68) 68%, rgba(18, 8, 10, 0.95));
 }
 
 .hm .hero .in {
@@ -231,7 +231,7 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  background: rgba(14, 32, 29, 0.82);
+  background: rgba(31, 15, 18, 0.82);
   border: 1px solid rgba(232,133,143, 0.25);
   color: var(--jade);
   animation: bob 5s ease-in-out infinite;
@@ -285,7 +285,7 @@
   border: 1px solid #E0D3D5;
   border-radius: 22px;
   padding: 28px;
-  box-shadow: 0 18px 36px -24px rgba(13, 31, 28, 0.25);
+  box-shadow: 0 18px 36px -24px rgba(30, 14, 17, 0.25);
   transform-style: preserve-3d;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -413,7 +413,7 @@
   border: 1px solid #E0D3D5;
   border-radius: 22px;
   padding: 30px;
-  box-shadow: 0 18px 34px -24px rgba(13, 31, 28, 0.2);
+  box-shadow: 0 18px 34px -24px rgba(30, 14, 17, 0.2);
 }
 .hm-step big {
   position: absolute;

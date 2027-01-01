@@ -6,6 +6,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 
+import ViewerPage from './pages/ViewerPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import PageTransition from './components/common/PageTransition';
 import ChatbotIcon from './components/chat/ChatbotIcon';
@@ -72,6 +73,7 @@ const AppRoutes: React.FC = () => {
           />
 
           {/* Welcome / Onboarding screen */}
+          <Route path="/viewer/:kind" element={<ViewerPage />} />
           <Route path="/welcome" element={<ProtectedRoute><PageTransition><WelcomePage /></PageTransition></ProtectedRoute>} />
 
           {/* Protected Routes */}

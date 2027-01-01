@@ -2,6 +2,8 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from '@react-three/drei';
+import type { OrbitControls as Controls } from 'three-stdlib';
 import type { SceneKind } from '..';
 import { AnatomicalHeart, AnatomicalLungs } from './Anatomy';
 
@@ -114,82 +116,6 @@ function ShadowDisc({ y = -1.55, scale = 1.3 }: { y?: number; scale?: number }) 
   );
 }
 
-function Heart() {
-  const geo = useGeometry(() => {
-    const s = new THREE.Shape();
-    s.moveTo(0, -1.16);
-    s.bezierCurveTo(-1.76, -0.05, -1.42, 1.24, -0.56, 1.12);
-    s.bezierCurveTo(-0.18, 1.06, -0.02, 0.72, 0, 0.52);
-    s.bezierCurveTo(0.02, 0.72, 0.18, 1.06, 0.56, 1.12);
-    s.bezierCurveTo(1.42, 1.24, 1.76, -0.05, 0, -1.16);
-    return extrude(s, 0.62);
-  });
-  const pulseRing = useRef<THREE.Mesh>(null);
-  const heartMat = useRef<THREE.MeshPhysicalMaterial>(null);
-  const coreMat = useRef<THREE.MeshPhysicalMaterial>(null);
-  const ref = useMotion((g, t) => {
-    // Realistic ~72 BPM human cardiac lub-dub cycle (0.84s)
-    const p = (t % 0.84) / 0.84;
-    const lub = Math.exp(-((p - 0.14) ** 2) * 280);
-    const dub = 0.72 * Math.exp(-((p - 0.34) ** 2) * 300);
-    const beat = lub + dub;
-    g.scale.set(1 + beat * 0.2, 1 + beat * 0.22, 1 + beat * 0.16);
-    g.rotation.y = Math.sin(t * 0.55) * 0.42;
-    g.position.y = Math.sin(t * 0.9) * 0.05;
-    if (heartMat.current) {
-      heartMat.current.emissiveIntensity = 0.18 + beat * 0.45;
-    }
-    if (coreMat.current) {
-      coreMat.current.emissiveIntensity = 0.35 + beat * 1.35;
-    }
-    if (pulseRing.current) {
-      const wave = (p - 0.1 + 1) % 1;
-      pulseRing.current.scale.setScalar(0.9 + wave * 1.05);
-      (pulseRing.current.material as THREE.MeshBasicMaterial).opacity = Math.max(0, (1 - wave) * 0.48);
-    }
-  });
-  return (
-    <group>
-      <group ref={ref}>
-        {/* Main sculpted crimson heart */}
-        <mesh geometry={geo} rotation={[0, 0, -0.06]}>
-          <meshPhysicalMaterial
-            ref={heartMat}
-            color="#C92A2A"
-            emissive="#7F1D1D"
-            emissiveIntensity={0.2}
-            roughness={0.2}
-            metalness={0.06}
-            clearcoat={0.92}
-            clearcoatRoughness={0.12}
-            sheen={0.4}
-            sheenColor="#FCA5A5"
-          />
-        </mesh>
-        {/* Aortic arch & superior vessel */}
-        <mesh position={[0.16, 0.98, 0.02]} rotation={[0, 0, -0.35]}>
-          <torusGeometry args={[0.26, 0.11, 16, 32, Math.PI]} />
-          <Mat color="#991B1B" rough={0.25} clearcoat={0.85} />
-        </mesh>
-        <mesh position={[-0.22, 0.96, 0.06]} rotation={[0, 0, 0.25]}>
-          <cylinderGeometry args={[0.1, 0.12, 0.48, 20]} />
-          <Mat color="#B91C1C" rough={0.25} clearcoat={0.85} />
-        </mesh>
-        {/* Blinking systolic core highlight */}
-        <mesh position={[-0.14, 0.12, 0.45]} scale={[0.42, 0.42, 0.22]}>
-          <sphereGeometry args={[0.36, 24, 24]} />
-          <meshPhysicalMaterial ref={coreMat} color="#FF6B5C" emissive="#EF4444" emissiveIntensity={0.45} roughness={0.16} clearcoat={0.95} />
-        </mesh>
-      </group>
-      <mesh ref={pulseRing}>
-        <ringGeometry args={[1.18, 1.25, 48]} />
-        <meshBasicMaterial color="#FF6B5C" transparent opacity={0.35} side={THREE.DoubleSide} />
-      </mesh>
-      <OrbitNodes radius={1.9} color="#FF6B5C" count={3} />
-      <ShadowDisc y={-1.65} scale={1.35} />
-    </group>
-  );
-}
 
 function Drop() {
   const geo = useGeometry(dropGeometry);
@@ -298,40 +224,6 @@ function Moon() {
   );
 }
 
-function Lungs() {
-  const left = useRef<THREE.Mesh>(null);
-  const right = useRef<THREE.Mesh>(null);
-  const ref = useMotion((g, t) => {
-    const air = (1 - Math.cos((t * Math.PI * 2) / 8)) / 2;
-    for (const m of [left.current, right.current]) m?.scale.set(0.62 + air * 0.16, 1.05 + air * 0.14, 0.52 + air * 0.16);
-    g.rotation.y = Math.sin(t * 0.35) * 0.45;
-  });
-  return (
-    <group>
-      <group ref={ref}>
-        <mesh ref={left} position={[-0.72, -0.15, 0]} rotation-z={-0.18}>
-          <sphereGeometry args={[1, 36, 36]} />
-          <Mat color={TEAL} />
-        </mesh>
-        <mesh ref={right} position={[0.72, -0.15, 0]} rotation-z={0.18}>
-          <sphereGeometry args={[1, 36, 36]} />
-          <Mat color={TEAL} />
-        </mesh>
-        <mesh position-y={0.95}>
-          <cylinderGeometry args={[0.13, 0.13, 1.1, 20]} />
-          <Mat color={PALE} />
-        </mesh>
-        {[-1, 1].map(s => (
-          <mesh key={s} position={[s * 0.24, 0.3, 0]} rotation-z={s * 0.9}>
-            <cylinderGeometry args={[0.09, 0.09, 0.6, 16]} />
-            <Mat color={PALE} />
-          </mesh>
-        ))}
-      </group>
-      <ShadowDisc y={-1.55} />
-    </group>
-  );
-}
 
 function Brain() {
   const geo = useGeometry(() => {
@@ -546,7 +438,18 @@ function InteractiveRig({ children }: { children: React.ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
-export default function Scene3D({ kind }: { kind: SceneKind }) {
+function TimeScale({ speed }: { speed: number }) {
+  const time = useRef(0);
+  useFrame(({ clock }, delta) => {
+    time.current += delta * speed;
+    clock.elapsedTime = time.current;
+  }, -1);
+  return null;
+}
+
+type Viewer = { speed: number; controls: React.RefObject<Controls> };
+
+export default function Scene3D({ kind, viewer }: { kind: SceneKind; viewer?: Viewer }) {
   const Model = models[kind];
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
@@ -565,6 +468,8 @@ export default function Scene3D({ kind }: { kind: SceneKind }) {
       <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" />
       <pointLight position={[-4, 2.5, -3]} intensity={2.2} color="#CD5268" />
       <pointLight position={[3, -3, 3]} intensity={0.9} color="#fff2dc" />
+      {viewer && <TimeScale speed={viewer.speed} />}
+      {viewer && <OrbitControls ref={viewer.controls} enablePan={false} minDistance={3} maxDistance={9} />}
       <InteractiveRig>
         <Model key={kind} />
       </InteractiveRig>
