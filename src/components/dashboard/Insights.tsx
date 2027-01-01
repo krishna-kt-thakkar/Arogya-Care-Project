@@ -12,7 +12,7 @@ export function WeekBars({ name, field, label, unit, goal, scale = 1 }: { name: 
     const key = day(d);
     // Sources can overlap, so use the largest source total.
     const by: Record<string, number> = {};
-    items.filter(r => r.date === key).forEach(r => { by[r.source ?? ''] = (by[r.source ?? ''] ?? 0) + Number(r[field] || 0); });
+    items.filter(r => r.date === key).forEach(r => { by[String(r.source ?? '')] = (by[String(r.source ?? '')] ?? 0) + Number(r[field] || 0); });
     return { key, v: +(Math.max(0, ...Object.values(by)) / scale).toFixed(1) };
   });
   const [target, setTarget] = useState(() => Number(localStorage.getItem('arogya_goal_' + name)) || goal);

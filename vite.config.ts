@@ -1,3 +1,5 @@
+import type { ViteDevServer } from 'vite';
+import type { IncomingMessage, ServerResponse } from 'http';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -5,9 +7,10 @@ import react from '@vitejs/plugin-react';
 // https://vitejs.dev/config/
 const localApi = () => ({
   name: 'local-api',
-  configureServer(server: any) {
+  configureServer(server: ViteDevServer) {
     Object.assign(process.env, loadEnv('development', process.cwd(), ''));
-    server.middlewares.use('/api', async (req: any, res: any, next: any) => {
+    server.middlewares.use('/api', async (incoming: IncomingMessage, outgoing: ServerResponse, next: () => void) => {
+      const req = incoming as Req; const res = outgoing as Res;
       const name = req.url.split('?')[0].slice(1);
       if (!/^(agent|blood)$/.test(name)) return next();
       let raw = ''; for await (const c of req) raw += c;
@@ -20,6 +23,9 @@ const localApi = () => ({
     });
   },
 });
+
+type Req = IncomingMessage & { url: string; body?: unknown; query?: unknown };
+type Res = ServerResponse & { status: (n: number) => Res; json: (body: unknown) => void };
 
 export default defineConfig({
   plugins: [localApi(), react()],

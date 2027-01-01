@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Routines } from '../components/dashboard/Extras';
-import Tracker, { dateF, day, Rec } from '../components/dashboard/Tracker';
-import { Button, Card, Page, Scene } from '../ui';
+import Tracker, { dateF } from '../components/dashboard/Tracker';
+import { Card, Page, Scene } from '../ui';
 
 const PLANS: Record<string, string[]> = {
   Vegetarian: ['Vegetable poha with peanuts', 'Dal, roti, sabzi and curd', 'Fruit and roasted chana', 'Vegetable khichdi with salad'],

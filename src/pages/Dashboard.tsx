@@ -140,7 +140,7 @@ export default function Dashboard() {
           name="sleep"
           noun="sleep"
           fields={[dateF, { key: 'minutes', label: 'Minutes slept', type: 'number', min: 1, max: 1440 }]}
-          show={r => `${r.date}: ${Math.floor(r.minutes / 60)} h ${r.minutes % 60} min`}
+          show={r => `${r.date}: ${Math.floor(Number(r.minutes) / 60)} h ${Number(r.minutes) % 60} min`}
           fixed={{ source: 'manual' }}
         />
         <Tracker

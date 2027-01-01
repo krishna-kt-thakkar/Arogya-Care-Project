@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useRecords } from '../../data/useRecords';
 import { Button, Card, Field, Modal } from '../../ui';
 
-export type Rec = Record<string, any>;
+export type Rec = Record<string, string | number | string[] | undefined>;
 export type F = { key: string; label: string; type?: 'text' | 'number' | 'date' | 'time'; options?: string[]; min?: number; max?: number; step?: number; optional?: boolean };
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const dateF: F = { key: 'date', label: 'Date', type: 'date' };
@@ -17,7 +17,7 @@ export default function Tracker({ name, noun, fields, show, extra, fixed }: {
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState('');
   const open = (r?: Rec) => {
-    setId(r?.id ?? ''); setFail('');
+    setId(String(r?.id ?? '')); setFail('');
     setForm(Object.fromEntries(fields.map(f => [f.key, String(r?.[f.key] ?? (f.type === 'date' ? day() : ''))])));
   };
   const run = async (job: () => Promise<unknown>) => {

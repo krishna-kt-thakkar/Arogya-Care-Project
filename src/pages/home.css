@@ -554,3 +554,10 @@
 @media (prefers-reduced-motion: reduce) {
   .col, .float, .strip div, .phone { animation: none !important; }
 }
+
+/* Very narrow phones: keep the navigation on one line without overlap. */
+@media (max-width: 380px) {
+  .hm nav .brand { font-size: 0; gap: 0; }
+  .hm nav select { max-width: 96px; }
+  .hm nav .btn { white-space: nowrap; padding-inline: 12px; }
+}

@@ -132,7 +132,7 @@ export function useHealthData() {
     }
   }, [user?.id]);
 
-  const updateSleepTracking = useCallback(async (sleepData: any, date: string = new Date().toLocaleDateString('en-CA')) => {
+  const updateSleepTracking = useCallback(async (sleepData: Record<string, unknown>, date: string = new Date().toLocaleDateString('en-CA')) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const ref = doc(db, 'users', user.id, 'sleep_tracking', date);
@@ -184,7 +184,7 @@ export function useHealthData() {
     }
   }, [user?.id, userCol]);
 
-  const saveVitalStats = useCallback(async (vitalData: any) => {
+  const saveVitalStats = useCallback(async (vitalData: Record<string, unknown>) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const id = new Date().toISOString();
@@ -215,7 +215,7 @@ export function useHealthData() {
     }
   }, [user?.id, userCol]);
 
-  const saveBMIRecord = useCallback(async (bmiData: any) => {
+  const saveBMIRecord = useCallback(async (bmiData: Record<string, unknown>) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const id = new Date().toISOString();
@@ -246,7 +246,7 @@ export function useHealthData() {
     }
   }, [user?.id, userCol]);
 
-  const addMedication = useCallback(async (medicationData: any) => {
+  const addMedication = useCallback(async (medicationData: Record<string, unknown>) => {
     if (!user || !hasFirebaseConfig) return;
     try {
       const id = 'med-' + Date.now();

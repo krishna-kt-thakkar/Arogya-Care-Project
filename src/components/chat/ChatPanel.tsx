@@ -3,7 +3,7 @@ import { Button } from '../../ui';
 import { useAssistant } from './useAssistant';
 import '../../pages/part3.css';
 
-type Recognition = { lang: string; start(): void; stop(): void; onresult: ((e: any) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+type Recognition = { lang: string; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
 export default function ChatPanel({ mode, intro, compact = false }: { mode: 'assistant' | 'mood'; intro: string; compact?: boolean }) {
   const chat = useAssistant(mode);
@@ -12,7 +12,8 @@ export default function ChatPanel({ mode, intro, compact = false }: { mode: 'ass
   const [listening, setListening] = useState(false);
   const rec = useRef<Recognition | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const Speech = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  const speechWindow = window as unknown as Record<string, (new () => Recognition) | undefined>;
+  const Speech = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [chat.messages, chat.busy]);
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function ChatPanel({ mode, intro, compact = false }: { mode: 'ass
   const send = () => { chat.send(text); if (!chat.busy) setText(''); };
   const listen = () => {
     if (listening) { rec.current?.stop(); return; }
-    const r: Recognition = new Speech();
+    const r: Recognition = new Speech!();
     r.lang = navigator.language || 'en-IN';
     r.onresult = (e) => setText(e.results[0][0].transcript);
     r.onend = r.onerror = () => setListening(false);

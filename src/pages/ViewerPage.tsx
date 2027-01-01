@@ -23,13 +23,25 @@ export default function ViewerPage() {
   const controls = useRef<Controls>(null);
   const item = info[kind];
   if (!item) return <Navigate to="/" replace />;
+  const onKey = (e: React.KeyboardEvent) => {
+    const c = controls.current;
+    if (!c) return;
+    const camera = c.object;
+    if (e.key === 'ArrowLeft') c.setAzimuthalAngle(c.getAzimuthalAngle() - 0.2);
+    else if (e.key === 'ArrowRight') c.setAzimuthalAngle(c.getAzimuthalAngle() + 0.2);
+    else if (e.key === '+' || e.key === '=') camera.position.setLength(Math.max(c.minDistance, camera.position.length() - 0.5));
+    else if (e.key === '-') camera.position.setLength(Math.min(c.maxDistance, camera.position.length() + 0.5));
+    else return;
+    e.preventDefault();
+    c.update();
+  };
   const button = { padding: '12px 16px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--ink)' };
   return (
     <main style={{ minHeight: '100vh', padding: 24, background: 'var(--bg)', color: 'var(--ink)' }}>
       <Link to="/">Back</Link>
       <h1 style={{ fontSize: 32, margin: '16px 0 8px' }}>{item[0]}</h1>
       <p>{item[1]}</p>
-      <div style={{ height: '60vh', touchAction: 'none' }} aria-label={`3D model: ${item[0]}. Drag to rotate, scroll or pinch to zoom.`}>
+      <div tabIndex={0} role="group" onKeyDown={onKey} style={{ height: '60vh', touchAction: 'none' }} aria-label={`3D model: ${item[0]}. Drag to rotate, scroll or pinch to zoom. Arrow keys rotate, plus and minus zoom.`}>
         <Scene3D kind={kind} viewer={{ speed: paused ? 0 : speed, controls }} />
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>

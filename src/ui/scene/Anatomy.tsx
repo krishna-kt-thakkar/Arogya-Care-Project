@@ -18,7 +18,7 @@ function Anatomy({ organ }: { organ: 'heart' | 'lungs' }) {
     box.setFromObject(scene);
     parent?.add(scene);
     const size = box.getSize(new THREE.Vector3());
-    const scale = Math.min(3.2, width * 0.85) / Math.max(size.x, size.y, size.z);
+    const scale = Math.min(4, width * 0.85) / Math.max(size.x, size.y, size.z);
     return { scale, position: box.getCenter(new THREE.Vector3()).multiplyScalar(-scale) };
   }, [scene, width]);
   useFrame(({ clock }) => {

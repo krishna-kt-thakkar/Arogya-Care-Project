@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+
 import { Button, Card, Field, Modal, Page, Scene } from '../ui';
 import { useRecords } from '../data/useRecords';
 import { useAuth } from '../contexts/AuthContext';
@@ -15,7 +15,7 @@ const waNumber = (p: string) => { const d = p.replace(/\D/g, '').replace(/^0/, '
 function readOld(): Contact[] {
   try {
     const list = JSON.parse(localStorage.getItem(OLD_KEY) || '[]');
-    return list.map((c: any) => ({ name: String(c.name), relation: String(c.relationship || ''), phone: clean(`${c.countryCode || ''}${c.phone}`), primary: !!c.isPrimary }));
+    return list.map((c: Record<string, string | undefined>) => ({ name: String(c.name), relation: String(c.relationship || ''), phone: clean(`${c.countryCode || ''}${c.phone}`), primary: !!c.isPrimary }));
   } catch { return []; }
 }
 

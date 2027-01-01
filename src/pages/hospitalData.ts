@@ -10,9 +10,11 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 }
 
 /** Only what OpenStreetMap really says. Unnamed or unplaced entries are dropped; nothing is filled in. */
-export function parseHospitals(data: any, me: { lat: number; lng: number }): Hospital[] {
-  return (data?.elements || []).flatMap((e: any) => {
-    const tags = e.tags || {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
+type OsmElement = { type?: string; id?: number; lat?: number; lon?: number; center?: { lat?: number; lon?: number }; tags?: Record<string, string> };
+
+export function parseHospitals(data: { elements?: OsmElement[] } | null | undefined, me: { lat: number; lng: number }): Hospital[] {
+  return (data?.elements || []).flatMap((e: OsmElement) => {
+    const tags = e.tags || ({} as Record<string, string>), lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
     if (!tags.name || typeof lat !== 'number' || typeof lng !== 'number') return [];
     return [{
       id: `${e.type}/${e.id}`, name: tags.name, type: tags.amenity, lat, lng, distance: distanceKm(me, { lat, lng }),
