@@ -1,0 +1,366 @@
+diff --git a/src/pages/AIDoctorBookingPage.tsx b/src/pages/AIDoctorBookingPage.tsx
+index 5757561..ea6978a 100644
+--- a/src/pages/AIDoctorBookingPage.tsx
++++ b/src/pages/AIDoctorBookingPage.tsx
+@@ -14,8 +14,9 @@ export default function AIDoctorBookingPage() {
+   return (
+     <Page title="Doctor booking">
+       <Link to="/dashboard" className="p3-back">Back to dashboard</Link>
+-      <Scene kind="calendar" full calendar={{ month, selected: chosen?.date, time: chosen?.time, label: chosen?.doctor, marked: items.map(r => String(r.date)) }} />
+-      <div className="flex justify-center items-center gap-3 mb-4" role="group" aria-label="Calendar month">
++      <Scene kind="calendar" full calendar={{ month, selected: chosen?.date, time: chosen?.time, label: chosen?.doctor, onShift: shift, marked: items.map(r => String(r.date)) }} />
++      <div className="flex justify-center items-center gap-3 mb-4" role="group" aria-label="Calendar month"
++        onKeyDown={e => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (by) { e.preventDefault(); shift(by); } }}>
+         <Button variant="quiet" onClick={() => shift(-1)}>Previous month</Button>
+         <span role="status" className="text-sm">{new Date(`${month}-01T00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}{chosen ? `, showing ${chosen.date} ${chosen.time}` : ''}</span>
+         <Button variant="quiet" onClick={() => shift(1)}>Next month</Button>
+diff --git a/src/pages/ReportDecoderPage.tsx b/src/pages/ReportDecoderPage.tsx
+index 33d2f7f..4438397 100644
+--- a/src/pages/ReportDecoderPage.tsx
++++ b/src/pages/ReportDecoderPage.tsx
+@@ -22,6 +22,7 @@ export default function ReportDecoderPage() {
+   const [raw, setRaw] = useState('');
+   const [title, setTitle] = useState('');
+   const [date, setDate] = useState('');
++  const [filed, setFiled] = useState('');
+   const [hindi, setHindi] = useState(false);
+   const [checked, setChecked] = useState(false);
+   const [done, setDone] = useState<Test[] | null>(null);
+@@ -64,7 +65,7 @@ export default function ReportDecoderPage() {
+ 
+   return (
+     <Page title="Report reader">
+-      <Scene kind="report" full empty={!loading && !items.length} />
++      <Scene kind="report" full empty={!loading && !items.length} reports={{ selected: filed, items: items.map((r) => ({ id: r.id, title: r.title, date: r.reportDate, count: r.tests.length })) }} />
+       <Link to="/dashboard" className="p3-back">Back to dashboard</Link>
+       <Card className="mb-4">
+         <p className="mb-3">Upload a photo or PDF of a lab report. It is read on this device. You check every value before anything is explained.</p>
+@@ -109,7 +110,7 @@ export default function ReportDecoderPage() {
+         {items.map((r) => (
+           <details key={r.id} className="border-t border-slate-400/30 py-2">
+             <summary>{r.title}{r.reportDate ? `, ${r.reportDate}` : ''}</summary>
+-            <div className="mt-2"><Explained tests={r.tests} /><button className="underline text-sm mt-2" onClick={() => { if (window.confirm('Delete this saved report?')) remove(r.id).catch(() => setProblem('Could not delete.')); }}>Delete report</button></div>
++            <div className="mt-2"><button className="underline text-sm mb-2 mr-4" aria-pressed={filed === r.id} onClick={() => { setFiled(filed === r.id ? '' : r.id); if (filed !== r.id) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }}>{filed === r.id ? 'Put back in folder' : 'Show in folder'}</button><Explained tests={r.tests} /><button className="underline text-sm mt-2" onClick={() => { if (window.confirm('Delete this saved report?')) remove(r.id).catch(() => setProblem('Could not delete.')); }}>Delete report</button></div>
+           </details>
+         ))}
+       </Card>
+diff --git a/src/ui/scene/assets/AssetCanvas.tsx b/src/ui/scene/assets/AssetCanvas.tsx
+index 068e25c..0788fe0 100644
+--- a/src/ui/scene/assets/AssetCanvas.tsx
++++ b/src/ui/scene/assets/AssetCanvas.tsx
+@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, type ReactElement } from 'react';
+ import * as THREE from 'three';
+ import AssistantCore from './AssistantCore';
+ import Calendar from './Calendar';
++import { pageFocus } from './calendarLayout';
+ import Globe from './Globe';
+ import HabitDial from './HabitDial';
+ import Hospital from './Hospital';
+@@ -21,6 +22,8 @@ type Shot = { eye: number; fit: [number, number]; at?: V };
+ const floor: Record<AssetKind, number> = { report: -1.24, hospital: -0.92, emergency: -0.66, calendar: -1.3, globe: -1.39, habit: -1.3, assistant: -1.36, mood: -1.3 };
+ 
+ function shot(kind: AssetKind, p: ModelProps): Shot {
++  if (kind === 'report' && p.open && p.reports?.selected) return { eye: 0.6, fit: [1.85, 1.62], at: [0, 0.28, 0] };
++  if (kind === 'calendar' && p.focus === 'page') return { eye: 0.9, fit: [1.08, 0.82], at: pageFocus(p.calendar?.month, p.calendar?.selected) };
+   if (kind === 'report') return p.open ? { eye: 0.6, fit: [1.85, 1.3] } : { eye: 0.5, fit: [1.25, 1.32] };
+   if (kind === 'hospital') {
+     if (p.focus === 'main') return { eye: 1, fit: [0.9, 0.62], at: [-0.46, -0.42, 0.25] };
+diff --git a/src/ui/scene/assets/AssetScene.tsx b/src/ui/scene/assets/AssetScene.tsx
+index 07bd7db..c19bba0 100644
+--- a/src/ui/scene/assets/AssetScene.tsx
++++ b/src/ui/scene/assets/AssetScene.tsx
+@@ -1,5 +1,5 @@
+ // Picks how an asset is shown: a still on cards (live only while hovered or focused), a live stage on its page.
+-import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
++import { Component, Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+ import type { AssetKind, ModelProps } from './types';
+ import './assets.css';
+ 
+@@ -9,10 +9,11 @@ const toggle: Partial<Record<AssetKind, [string, string]>> = { report: ['Open fo
+ // view and compartment buttons; the first hospital entry is the default
+ const CHOICES: Partial<Record<AssetKind, [string, string][]>> = {
+   hospital: [['', 'Whole building'], ['main', 'Main entrance'], ['er', 'Emergency entrance']],
++  calendar: [['', 'Whole calendar'], ['page', 'Focus on month']],
+   emergency: [['rolls', 'Bandages and tape'], ['dressings', 'Gauze and dressings'], ['tools', 'Strips and tools']],
+ };
+ 
+-export type AssetData = Pick<ModelProps, 'calendar' | 'globe' | 'empty' | 'habit' | 'ai' | 'mood'>;
++export type AssetData = Pick<ModelProps, 'calendar' | 'globe' | 'empty' | 'reports' | 'habit' | 'ai' | 'mood'>;
+ 
+ let webgl: boolean | undefined;
+ const canUse3D = () => {
+@@ -50,6 +51,24 @@ export default function AssetScene({ kind, full = false, ...data }: AssetData &
+   const globe = data.globe && { ...data.globe, onHover: setHover };
+   // a new selection turns the globe back to face it
+   useEffect(() => setDrag(0), [data.globe?.selected]);
++  // choosing a saved report opens the folder
++  useEffect(() => { if (data.reports?.selected) setOpen(true); }, [data.reports?.selected]);
++  // calendar: a new month is watched turning from further back, then the camera closes in
++  const month = data.calendar?.month, day = data.calendar?.selected;
++  const shown = useRef({ month, day });
++  useEffect(() => {
++    const was = shown.current;
++    if (was.month === month && was.day === day) return;
++    shown.current = { month, day };
++    const turning = was.month !== month && !calm;
++    if (turning) setFocus('');
++    const t = setTimeout(() => setFocus('page'), turning ? 1500 : 0);
++    return () => clearTimeout(t);
++  }, [month, day, calm]);
++  const calendarKeys = (e: KeyboardEvent) => {
++    const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
++    if (by) { e.preventDefault(); data.calendar?.onShift?.(by); } else if (e.key === 'Escape') setFocus('');
++  };
+ 
+   useEffect(() => {
+     if (!host.current) return;
+@@ -85,13 +104,15 @@ export default function AssetScene({ kind, full = false, ...data }: AssetData &
+   const labels = toggle[kind];
+   const choices = live && (kind !== 'emergency' || open) ? CHOICES[kind] : undefined;
+   const spin = kind === 'globe' && live;
++  const keyed = kind === 'calendar';
+   return (
+-    <div className={`asset3d asset3d-${kind}`}>
+-      <div ref={host} data-scene={kind} className={`asset3d-stage${kind === 'hospital' && focus ? ' is-close' : ''}`} aria-hidden="true"
++    <div className={`asset3d asset3d-${kind}`} onKeyDown={keyed ? calendarKeys : undefined}>
++      <div ref={host} data-scene={kind} className={`asset3d-stage${kind === 'hospital' && focus ? ' is-close' : ''}`} aria-hidden={keyed ? undefined : true}
++        {...(keyed ? { tabIndex: 0, role: 'group', 'aria-label': 'Appointment calendar. Left and right arrow keys change the month. Escape shows the whole calendar.', onFocus: () => setFocus('page') } : {})}
+         onPointerEnter={() => setActive(true)} onPointerLeave={() => { setActive(false); grab.current = null; }}
+         onPointerDown={e => { if (spin) grab.current = { x: e.clientX, from: drag }; }} onPointerUp={() => { grab.current = null; }}
+         onPointerMove={e => { if (grab.current) setDrag(grab.current.from + (e.clientX - grab.current.x) * 0.008); }}
+-        onClick={() => labels && setOpen(o => !o)}>{stage}</div>
++        onClick={() => { if (labels) setOpen(o => !o); if (keyed) setFocus('page'); }}>{stage}</div>
+       {hover && <div className="asset3d-tip" role="tooltip">{hover}</div>}
+       <div className="asset3d-bar">
+         {labels && live && <button type="button" className="asset3d-btn" aria-pressed={open} onClick={() => setOpen(o => !o)} onFocus={() => setActive(true)} onBlur={() => setActive(false)}
+diff --git a/src/ui/scene/assets/Calendar.tsx b/src/ui/scene/assets/Calendar.tsx
+index 88de2ea..79a0a97 100644
+--- a/src/ui/scene/assets/Calendar.tsx
++++ b/src/ui/scene/assets/Calendar.tsx
+@@ -4,28 +4,15 @@ import { useFrame, useThree } from '@react-three/fiber';
+ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+ import * as THREE from 'three';
+ import { Box, Metal, Std, canvasTexture, tube, useCanvas, useDisposable, useGrain, useTween } from './kit3d';
++import { GRID, LEAN, PH, PW, S0, TH, TW, cell, layout } from './calendarLayout';
+ import type { CalendarData, ModelProps } from './types';
+ 
+-const A = 0.34; // lean of each face
++const A = LEAN;
+ const RIDGE = new THREE.Vector3(0, 0.78, -0.15);
+-const PW = 2.06, PH = 1.46, S0 = 0.1, OFF = 0.066, ROWS = 36;
+-const TW = 1236, TH = 876;
+-const GRID = { x: 70, y: 300, w: 156.5, h: 104 };
++const OFF = 0.066, ROWS = 36;
+ const dir = (a: number) => new THREE.Vector3(0, -Math.cos(a), Math.sin(a));
+ const out = (a: number) => new THREE.Vector3(0, Math.sin(a), Math.cos(a));
+ 
+-function layout(month?: string) {
+-  if (!month) return { first: 0, days: 31, title: '', year: '' };
+-  const [y, m] = month.split('-').map(Number);
+-  return { first: new Date(y, m - 1, 1).getDay(), days: new Date(y, m, 0).getDate(), title: new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long' }), year: String(y) };
+-}
+-
+-/** Texture position of a day's cell centre. A sixth week shares the first row, as printed pads do. */
+-function cell(month: string, d: number): [number, number] {
+-  const i = layout(month).first + d - 1;
+-  return [GRID.x + (i % 7) * GRID.w + GRID.w / 2 + (i >= 35 ? 30 : 0), GRID.y + (Math.floor(i / 7) % 5) * GRID.h + GRID.h / 2 + (i >= 35 ? 24 : 0)];
+-}
+-
+ function drawMonth(data?: CalendarData) {
+   return canvasTexture(TW, TH, g => {
+     const { days, title, year } = layout(data?.month);
+@@ -66,7 +53,7 @@ function bend(geometry: THREE.BufferGeometry, p: number, sense: number) {
+ 
+ type Turn = { map: THREE.Texture; under: THREE.Texture; sense: 1 | -1; n: number };
+ 
+-export default function Calendar({ active, calm, calendar }: ModelProps) {
++export default function Calendar({ active, calm, calendar, focus }: ModelProps) {
+   const grain = useGrain(5);
+   const invalidate = useThree(s => s.invalidate);
+   const key = calendar ? `${calendar.month}|${calendar.marked.join()}` : '';
+@@ -140,7 +127,8 @@ export default function Calendar({ active, calm, calendar }: ModelProps) {
+   }, calm, 3);
+ 
+   const root = useRef<THREE.Group>(null);
+-  useTween(active ? 1 : 0, v => { if (root.current) root.current.rotation.y = -0.46 + v * 0.1; }, calm);
++  // focused: the stand turns so the month faces the viewer
++  useTween(focus === 'page' ? 1 : active ? 0.25 : 0, v => { if (root.current) root.current.rotation.y = -0.46 + v * 0.4; }, calm);
+ 
+   const strut = useDisposable(() => tube([[0, -0.93, 0.43], [0, -0.05, 0.13], [0, 0.78, -0.15], [0, -0.05, -0.43], [0, -0.93, -0.73]], 0.016, 80));
+   const face = (sign: 1 | -1, children: React.ReactNode) => <group position={RIDGE} rotation-x={-sign * A}>{children}</group>;
+diff --git a/src/ui/scene/assets/Globe.tsx b/src/ui/scene/assets/Globe.tsx
+index 66c7351..a192d56 100644
+--- a/src/ui/scene/assets/Globe.tsx
++++ b/src/ui/scene/assets/Globe.tsx
+@@ -86,9 +86,25 @@ export default function Globe({ calm, globe, drag = 0 }: ModelProps) {
+   const chosen = globe?.places.find(p => p.id === globe.selected);
+   const spot = chosen ?? me;
+   // Neutral view without a location: no city implied.
+-  const goal = useMemo(() => facing(spot?.lat ?? 12, spot?.lng ?? -20), [spot?.lat, spot?.lng]);
++  // Places a few km apart are the same point at globe scale. So the view is tilted towards the chosen
++  // place's compass direction: the pin stays on its true coordinates and sits off-centre that way.
++  const lean = chosen && me ? offsetKm(me, chosen) : undefined;
++  const bearing = lean && Math.atan2(lean[0], lean[1]);
++  const goal = useMemo(() => {
++    const q = facing(spot?.lat ?? 12, spot?.lng ?? -20);
++    if (bearing === undefined) return q;
++    return new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.cos(bearing) * 0.24, Math.sin(bearing) * 0.42, 0)).multiply(q);
++  }, [spot?.lat, spot?.lng, bearing]);
++  // each new selection also swings the globe out and back, so the change is always seen
++  const swing = useRef(1), before = useRef('');
+   const rise = useRef(0);
+   useEffect(() => { rise.current = 0; invalidate(); }, [spot?.lat, spot?.lng, invalidate]);
++  useEffect(() => {
++    const id = chosen?.id ?? '';
++    if (id && id !== before.current) swing.current = 0;
++    before.current = id;
++    invalidate();
++  }, [chosen?.id, invalidate]);
+   useEffect(() => { invalidate(); }, [drag, goal, invalidate]);
+   useFrame((s, dt) => {
+     const b = ball.current;
+@@ -97,10 +113,11 @@ export default function Globe({ calm, globe, drag = 0 }: ModelProps) {
+     // slerp follows the shortest arc, so the turn is along a great circle
+     if (calm) b.quaternion.copy(goal);
+     else b.quaternion.slerp(goal, 1 - Math.exp(-2.6 * step));
+-    if (turn.current) turn.current.rotation.y = drag;
++    swing.current = calm ? 1 : Math.min(1, swing.current + step / 1.6);
++    if (turn.current) turn.current.rotation.y = drag - Math.sin(THREE.MathUtils.smootherstep(swing.current, 0, 1) * Math.PI) * 0.85;
+     rise.current = calm ? 1 : Math.min(1, rise.current + step * 0.9);
+     if (marker.current) marker.current.scale.setScalar(Math.max(0.001, THREE.MathUtils.smootherstep(rise.current, 0.45, 1) * 1.25));
+-    if (b.quaternion.angleTo(goal) > 0.001 || rise.current < 1) s.invalidate();
++    if (b.quaternion.angleTo(goal) > 0.001 || rise.current < 1 || swing.current < 1) s.invalidate();
+   });
+   const at = spot && new THREE.Vector3(...latLonToXYZ(spot.lat, spot.lng, 1.004));
+   const up = at && new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), at.clone().normalize());
+diff --git a/src/ui/scene/assets/Report.tsx b/src/ui/scene/assets/Report.tsx
+index d3277cd..f625a04 100644
+--- a/src/ui/scene/assets/Report.tsx
++++ b/src/ui/scene/assets/Report.tsx
+@@ -34,7 +34,44 @@ function sheet(g: CanvasRenderingContext2D, w: number, h: number, variant: numbe
+   }
+ }
+ 
+-export default function Report({ active, open, calm, empty = false }: ModelProps) {
++type Saved = { id: string; title: string; date: string; count: number };
++const TINTS = ['#0f6f63', '#c2475a', '#c99a45', '#56708f', '#7a5a86'];
++
++/** One saved report as an index sheet. The chosen one rises clear of the others. */
++function FiledReport({ item, slot, chosen, shown, calm }: { item: Saved; slot: number; chosen: boolean; shown: number; calm: boolean }) {
++  const ref = useRef<THREE.Group>(null);
++  const face = useCanvas(640, 460, (g, w, h) => {
++    g.fillStyle = '#fdfaf3'; g.fillRect(0, 0, w, h);
++    g.fillStyle = TINTS[slot % TINTS.length]; g.fillRect(0, 0, w, 14);
++    const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
++    g.fillStyle = '#242628'; g.textBaseline = 'middle'; g.font = '600 44px Inter, Arial'; g.fillText(cut(item.title, 24), 30, 55);
++    g.fillStyle = '#6f6a63'; g.font = '400 32px Inter, Arial'; g.fillText(item.date || 'No date', 30, 150);
++    g.fillText(`${item.count} saved value${item.count === 1 ? '' : 's'}`, 30, 200);
++    g.fillStyle = '#ddd7ca'; for (let y = 260; y < h - 30; y += 44) g.fillRect(30, y, w - 60, 3);
++  }, [item.title, item.date, item.count, slot]);
++  // progress: filed (0) to lifted (1)
++  useTween(chosen ? 1 : 0, v => {
++    const g = ref.current;
++    if (!g) return;
++    const up = smooth(v, 0, 0.65), forward = smooth(v, 0.35, 1);
++    g.position.set(0.02, -0.3 - slot * 0.15 + up * (1.05 + slot * 0.15), 0.09 + slot * 0.028 + forward * 0.34);
++    g.rotation.x = -0.1 * forward;
++    g.scale.setScalar(1 + forward * 0.08);
++  }, calm, 2.6);
++  useTween(shown, v => { if (ref.current) ref.current.visible = v > 0.75; }, calm, 2.2);
++  return (
++    <group ref={ref} visible={false}>
++      <Box size={[1.28, 0.92, 0.012]} r={0.005} castShadow><Std color="#efe9dc" roughness={0.9} /></Box>
++      <mesh position-z={0.0075}><planeGeometry args={[1.26, 0.9]} /><Std map={face} roughness={0.85} /></mesh>
++    </group>
++  );
++}
++
++export default function Report({ active, open, calm, empty = false, reports }: ModelProps) {
++  // five fit in the folder; a chosen older one takes the last place
++  const all = reports?.items ?? [];
++  const pick = all.findIndex(r => r.id === reports?.selected);
++  const filed = pick > 4 ? [...all.slice(0, 4), all[pick]] : all.slice(0, 5);
+   const cover = useRef<THREE.Group>(null), top = useRef<THREE.Group>(null), leaf = useRef<THREE.Mesh>(null), root = useRef<THREE.Group>(null);
+   const grain = useGrain(6);
+   const first = useCanvas(560, 760, (g, w, h) => sheet(g, w, h, 0, empty), [empty]);
+@@ -101,6 +138,8 @@ export default function Report({ active, open, calm, empty = false }: ModelProps
+           <mesh geometry={page}><Std map={reverse} roughness={0.88} side={THREE.BackSide} /></mesh>
+         </mesh>
+       </group>
++      {/* saved reports, filed as a stack on the inside page */}
++      {reports?.selected && filed.map((item, i) => <FiledReport key={item.id} item={item} slot={i} chosen={item.id === reports.selected} shown={open ? 1 : 0} calm={calm} />)}
+       {/* binder rings the pages turn on */}
+       {[-0.62, 0.62].map(y => <mesh key={y} position={[-0.735, y, 0.0]} rotation-x={Math.PI / 2} castShadow><torusGeometry args={[0.088, 0.014, 12, 40]} /><Metal color="#c7cbce" roughness={0.24} /></mesh>)}
+       {/* front cover, hinged on the spine, carrying the sleeve */}
+diff --git a/src/ui/scene/assets/assets.css b/src/ui/scene/assets/assets.css
+index 4067a54..0196a09 100644
+--- a/src/ui/scene/assets/assets.css
++++ b/src/ui/scene/assets/assets.css
+@@ -11,5 +11,7 @@
+ .asset3d-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+ .asset3d-bar:empty { display: none; }
+ .asset3d-btn.small { padding: 6px 14px; font-size: .82rem; }
++.asset3d-calendar .asset3d-stage { cursor: pointer; border-radius: 16px; }
++.asset3d-calendar .asset3d-stage:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+ .asset3d-tip { background: var(--ink); color: var(--surface); border-radius: 8px; padding: 4px 10px; font-size: .82rem; }
+ .asset3d-stage.is-close { -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 68%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at center, #000 68%, transparent 100%); }
+diff --git a/src/ui/scene/assets/calendarLayout.ts b/src/ui/scene/assets/calendarLayout.ts
+new file mode 100644
+index 0000000..e97cafd
+--- /dev/null
++++ b/src/ui/scene/assets/calendarLayout.ts
+@@ -0,0 +1,31 @@
++// Page measurements of the desk calendar, shared by the model and the camera.
++import * as THREE from 'three';
++
++export const LEAN = 0.34;
++export const PW = 2.06, PH = 1.46, S0 = 0.1;
++export const TW = 1236, TH = 876;
++export const GRID = { x: 70, y: 300, w: 156.5, h: 104 };
++
++export function layout(month?: string) {
++  if (!month) return { first: 0, days: 31, title: '', year: '' };
++  const [y, m] = month.split('-').map(Number);
++  return { first: new Date(y, m - 1, 1).getDay(), days: new Date(y, m, 0).getDate(), title: new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long' }), year: String(y) };
++}
++
++/** Texture position of a day's cell centre. A sixth week shares the first row, as printed pads do. */
++export function cell(month: string, d: number): [number, number] {
++  const i = layout(month).first + d - 1;
++  return [GRID.x + (i % 7) * GRID.w + GRID.w / 2 + (i >= 35 ? 30 : 0), GRID.y + (Math.floor(i / 7) % 5) * GRID.h + GRID.h / 2 + (i >= 35 ? 24 : 0)];
++}
++
++/** Where the camera looks when focused: the month page, pulled towards the chosen date. */
++export function pageFocus(month?: string, selected?: string): [number, number, number] {
++  const at = new THREE.Vector3(0, -(S0 + PH / 2), 0.066).applyAxisAngle(new THREE.Vector3(1, 0, 0), -LEAN).add(new THREE.Vector3(0, 0.78, -0.15));
++  at.multiplyScalar(0.86).add(new THREE.Vector3(-0.12, -0.3, 0));
++  if (month && selected?.startsWith(month)) {
++    const [x, y] = cell(month, Number(selected.slice(8)));
++    at.x += (x / TW - 0.5) * PW * 0.25;
++    at.y -= (y / TH - 0.5) * PH * 0.25;
++  }
++  return [at.x, at.y, at.z];
++}
+diff --git a/src/ui/scene/assets/types.ts b/src/ui/scene/assets/types.ts
+index 6d1af5d..e4e1766 100644
+--- a/src/ui/scene/assets/types.ts
++++ b/src/ui/scene/assets/types.ts
+@@ -2,7 +2,9 @@ export type AssetKind = 'report' | 'hospital' | 'emergency' | 'calendar' | 'glob
+ export const ASSET_KINDS: readonly string[] = ['report', 'hospital', 'emergency', 'calendar', 'globe', 'habit', 'assistant', 'mood'];
+ 
+ /** `selected` and `marked` are dates (YYYY-MM-DD) from the user's own saved records. */
+-export type CalendarData = { month: string; selected?: string; marked: string[]; time?: string; label?: string };
++export type CalendarData = { month: string; selected?: string; marked: string[]; time?: string; label?: string; onShift?(months: number): void };
++/** The user's saved reports, newest first. `selected` is the one to lift out of the stack. */
++export type ReportData = { items: { id: string; title: string; date: string; count: number }[]; selected: string };
+ export type GeoPoint = { lat: number; lng: number };
+ export type GlobeData = { me?: GeoPoint; places: (GeoPoint & { id: string; name: string })[]; selected: string; radiusKm: number; onSelect(id: string): void; onHover?(name: string): void };
+ 
+@@ -27,6 +29,7 @@ export type ModelProps = {
+   globe?: GlobeData;
+   /** report folio: the account has no saved report */
+   empty?: boolean;
++  reports?: ReportData;
+   /** hospital view or kit compartment chosen with the buttons under the stage */
+   focus?: string;
+   /** globe: extra turn from dragging, in radians */
