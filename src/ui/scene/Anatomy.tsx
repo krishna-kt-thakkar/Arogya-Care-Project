@@ -20,12 +20,17 @@ function Anatomy({ organ }: { organ: 'heart' | 'lungs' }) {
     box.setFromObject(scene);
     parent?.add(scene);
     const size = box.getSize(new THREE.Vector3());
-    const scale = (Math.min(width, height) * (organ === 'heart' ? 0.92 : 0.84)) / Math.max(size.x, size.y, size.z);
+    const scale = (Math.min(width, height) * (organ === 'heart' ? 0.85 : 0.84)) / Math.max(size.x, size.y, size.z);
     return { scale, position: box.getCenter(new THREE.Vector3()).multiplyScalar(-scale) };
   }, [scene, width, height, organ]);
   // Lobes are see-through so that the bronchial tree shows (from the original lungs patch).
   useMemo(() => {
-    if (organ !== 'lungs') return;
+    if (organ === 'heart') {
+      // Glossy wet-tissue finish from the original heart patch.
+      const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.46, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+      scene.traverse((o) => { if (o instanceof THREE.Mesh) o.material = mat; });
+      return;
+    }
     const solid = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.2 });
     const tissue = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.62, clearcoat: 0.12, transparent: true, opacity: 0.6, depthWrite: false });
     scene.traverse((o) => {
@@ -52,8 +57,9 @@ function Anatomy({ organ }: { organ: 'heart' | 'lungs' }) {
   });
   return (
     <group ref={ref}>
-      <ambientLight intensity={2.2} />
-      <directionalLight position={[3, 4, 5]} intensity={3.5} />
+      <hemisphereLight args={['#fff2ee', '#2a0c14', 1.35]} />
+      <directionalLight position={[3.5, 5, 5]} intensity={organ === 'heart' ? 2.6 : 1} color="#fff0ed" />
+      <pointLight position={[-3.5, 2.4, 3]} intensity={organ === 'heart' ? 14 : 4} color="#ffc0bb" />
       <group scale={fit.scale} position={fit.position}><primitive object={scene} /></group>
     </group>
   );

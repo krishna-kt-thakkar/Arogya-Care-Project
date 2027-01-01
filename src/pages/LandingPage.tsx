@@ -118,6 +118,13 @@ export default function LandingPage() {
     gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
+      // Scroll storytelling: headings rise into view and the hero copy hands off gently.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.utils.toArray<HTMLElement>('.hm h2').forEach((el) => {
+          gsap.from(el, { y: 36, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
+        });
+        gsap.to('.hm .hero h1', { yPercent: -12, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: '.hm .hero', start: 'top top', end: 'bottom top', scrub: true } });
+      }
       gsap.to('.hm .orb', {
         y: -24,
         scale: 1.04,
